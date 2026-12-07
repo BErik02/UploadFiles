@@ -2,7 +2,7 @@
 {
     public interface IUploadFile
     {
-        Task<object> UploadAsync(IFormFile formfile);
-        Task<object> DownloadAsync(Guid id);
+        Task<Guid> UploadAsync(IFormFile formfile);
+        Task<Models.File?> DownloadAsync(Guid id);
     }
 }

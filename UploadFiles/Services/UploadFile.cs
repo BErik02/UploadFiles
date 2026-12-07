@@ -1,8 +1,10 @@
-﻿using UploadFiles.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using UploadFiles.Models;
+using UploadFiles.Services.Interfaces;
 
 namespace UploadFiles.Services
 {
-    public class UploadFile : IUploadFile
+    public partial class UploadFile : IUploadFile
     {
         private readonly FilestoreContext _context;
 
@@ -11,14 +13,31 @@ namespace UploadFiles.Services
             _context = context;
         }
 
-        public Task<object> UploadAsync(IFormFile formfile)
+        public Task<Models.File?> DownloadAsync(Guid id)
         {
-            throw new NotImplementedException();
+            return _context.Files.AsNoTracking().SingleOrDefaultAsync(file => file.Id == id);
         }
 
-        public Task<object> DownloadAsync(Guid id)
+        public async Task<Guid> UploadAsync(IFormFile formfile)
         {
-            throw new NotImplementedException();
+            await using var stream = new MemoryStream();
+            await formfile.CopyToAsync(stream);
+
+            var file = new Models.File
+            {
+                Id = Guid.NewGuid(),
+                FileData = stream.ToArray(),
+                FileName = Path.GetFileName(formfile.FileName),
+                ContenType = string.IsNullOrWhiteSpace(formfile.ContentType)
+                    ? "application/octet-stream"
+                    : formfile.ContentType,
+                RegTime = DateTime.UtcNow
+            };
+
+            await _context.Files.AddAsync(file);
+            await _context.SaveChangesAsync();
+
+            return file.Id;
         }
     }
 }

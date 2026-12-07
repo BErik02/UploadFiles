@@ -23,9 +23,21 @@ public partial class FilestoreContext : DbContext
 
             entity.ToTable("files", "FileStore");
 
-            entity.Property(e => e.ContenType).HasColumnType("text");
-            entity.Property(e => e.FileName).HasColumnType("text");
-            entity.Property(e => e.RegTime).HasColumnType("timestamp");
+            entity.Property(e => e.Id)
+                .HasColumnType("char(36)")
+                .ValueGeneratedNever();
+            entity.Property(e => e.FileData)
+                .HasColumnType("longblob")
+                .IsRequired();
+            entity.Property(e => e.FileName)
+                .HasColumnType("text")
+                .IsRequired();
+            entity.Property(e => e.ContenType)
+                .HasColumnType("text")
+                .IsRequired();
+            entity.Property(e => e.RegTime)
+                .HasColumnType("timestamp")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
 
         OnModelCreatingPartial(modelBuilder);
